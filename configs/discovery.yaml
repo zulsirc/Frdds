@@ -1,0 +1,118 @@
+discovery:
+  mode: "broad_market_scan"
+  sports: "all_available"
+  markets: "all_available"
+  min_sample_size_per_group: 300
+  min_bookmakers_per_event: 3
+  require_results: true
+  allow_low_liquidity_markets: true
+  max_hypotheses_per_family: 100
+  multiple_testing_penalty: true
+
+efficiency_scan:
+  opening_to_closing_required: true
+  min_snapshots_per_event: 3
+  stale_odds_threshold_pct: 0.01
+  dispersion_threshold_pct: 0.015
+
+signals:
+  families:
+    - steam_move
+    - sharp_leads_soft
+    - stale_odds
+    - consensus_confirmation
+    - reverse_line_movement
+    - odds_drift
+    - late_correction
+
+validation:
+  split_mode: "walk_forward"
+  train_months: 18
+  test_months: 6
+  embargo_days: 7
+  require_out_of_sample_positive_clv: true
+  require_out_of_sample_positive_roi: false
+  bootstrap_iterations: 5000
+  permutation_tests: true
+
+execution_assumptions:
+  execution_delay_minutes: [0, 2, 5, 10]
+  slippage_pct: [0.0, 0.005, 0.01, 0.02]
+  commission_pct: 0.0
+
+ranking:
+  weights:
+    clv_score: 0.25
+    roi_score: 0.15
+    robustness_score: 0.20
+    data_trust_score: 0.15
+    execution_feasibility_score: 0.15
+    overfit_risk_score: -0.10
+
+storage:
+  database_path: "var/discovery.sqlite"
+  bundle_dir: "var/bundles"
+  report_path: "var/reports/discovery_report.html"
+
+ingest:
+  source: "synthetic"
+  synthetic:
+    seed: 17
+    n_events_per_league: 220
+    sports_leagues:
+      - sport: "football"
+        country: "England"
+        league: "Premier League"
+        tier: "top"
+      - sport: "football"
+        country: "Spain"
+        league: "La Liga"
+        tier: "top"
+      - sport: "football"
+        country: "Brazil"
+        league: "Serie B"
+        tier: "secondary"
+      - sport: "basketball"
+        country: "USA"
+        league: "NBA"
+        tier: "top"
+      - sport: "basketball"
+        country: "Spain"
+        league: "ACB"
+        tier: "secondary"
+      - sport: "tennis"
+        country: "ATP"
+        league: "ATP Tour"
+        tier: "top"
+    markets_per_sport:
+      football:
+        - { family: "moneyline",      name: "1X2",            period: "match",  scope: "match", line: null,   main: true,  derivative: false }
+        - { family: "totals",         name: "OU 2.5",         period: "match",  scope: "match", line: 2.5,    main: true,  derivative: false }
+        - { family: "totals",         name: "OU 3.5",         period: "match",  scope: "match", line: 3.5,    main: false, derivative: true  }
+        - { family: "asian_handicap", name: "AH -0.5",        period: "match",  scope: "match", line: -0.5,   main: false, derivative: false }
+        - { family: "corners",        name: "Corners OU 9.5", period: "match",  scope: "match", line: 9.5,    main: false, derivative: true  }
+        - { family: "cards",          name: "Cards OU 3.5",   period: "match",  scope: "match", line: 3.5,    main: false, derivative: true  }
+        - { family: "period",         name: "1H OU 1.5",      period: "1H",     scope: "half",  line: 1.5,    main: false, derivative: true  }
+      basketball:
+        - { family: "moneyline",      name: "ML",             period: "match",  scope: "match", line: null,   main: true,  derivative: false }
+        - { family: "totals",         name: "Total Points",   period: "match",  scope: "match", line: 220.5,  main: true,  derivative: false }
+        - { family: "spread",         name: "Spread",         period: "match",  scope: "match", line: -3.5,   main: true,  derivative: false }
+        - { family: "team_prop",      name: "Home Total",     period: "match",  scope: "team",  line: 110.5,  main: false, derivative: true  }
+        - { family: "player_prop",    name: "Star Threes O/U",period: "match",  scope: "player",line: 2.5,    main: false, derivative: true  }
+      tennis:
+        - { family: "moneyline",      name: "Match Winner",   period: "match",  scope: "match", line: null,   main: true,  derivative: false }
+        - { family: "totals",         name: "Total Games",    period: "match",  scope: "match", line: 22.5,   main: true,  derivative: false }
+        - { family: "set",            name: "Set 1 Winner",   period: "set1",   scope: "set",   line: null,   main: false, derivative: true  }
+    bookmakers:
+      - { name: "PinnacleLike",  tier: "sharp",  baseline_margin: 0.020 }
+      - { name: "BetfairXLike",  tier: "exchange", baseline_margin: 0.015 }
+      - { name: "SBObetLike",    tier: "sharp",  baseline_margin: 0.025 }
+      - { name: "Book365",       tier: "soft",   baseline_margin: 0.060 }
+      - { name: "BookWilliam",   tier: "soft",   baseline_margin: 0.055 }
+      - { name: "BookUnibet",    tier: "soft",   baseline_margin: 0.050 }
+      - { name: "BookBwin",      tier: "soft",   baseline_margin: 0.058 }
+    snapshots_per_event: 12
+    inject_inefficiency:
+      - { sport: "football", market_family: "corners",   strength: 0.04 }
+      - { sport: "basketball", market_family: "player_prop", strength: 0.05 }
+      - { sport: "football", market_family: "period",   strength: 0.03 }

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "football_edge_lite"
+version = "0.1.0"
+description = "Odds Movement Edge Discovery Lab — multi-sport, multi-market scanner for inefficiency hypotheses."
+requires-python = ">=3.10"
+dependencies = [
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+football-edge-lite = "football_edge_lite.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+football_edge_lite = ["reports/templates/*.html"]

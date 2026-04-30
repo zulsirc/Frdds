@@ -1,0 +1,20 @@
+# build / cache
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# generated artefacts
+var/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# editor
+.vscode/
+.idea/
+.DS_Store
